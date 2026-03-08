@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アカウント攻略シナリオ｜株式会社SEEZ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy: #0a1628;
+  --navy-light: #132240;
+  --navy-mid: #1a2d50;
+  --accent: #e8a838;
+  --accent-light: #f5c968;
+  --white: #ffffff;
+  --gray: #8a9bb5;
+  --gray-light: #c5d0e0;
+  --red: #e85454;
+  --green: #3dd68c;
+  --blue: #4a9eff;
+  --teal: #2dd4bf;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.slide-container { width: 100%; height: 100%; position: relative; }
+
+.slide {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 56px 80px;
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  pointer-events: none;
+  overflow-y: auto;
+}
+.slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+.slide.prev   { opacity: 0; transform: translateX(-60px); }
+
+/* ── Nav ── */
+.nav { position: fixed; bottom: 30px; right: 40px; display: flex; gap: 12px; z-index: 100; }
+.nav button {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: transparent; color: var(--accent);
+  font-size: 20px; cursor: pointer;
+  transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav button:hover { background: var(--accent); color: var(--navy); }
+
+.page-indicator {
+  position: fixed; bottom: 40px; left: 40px;
+  font-size: 14px; color: var(--gray); z-index: 100; letter-spacing: 2px;
+}
+.progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  transition: width 0.5s ease; z-index: 100;
+}
+
+/* ── Typography ── */
+.slide-label {
+  font-size: 12px; letter-spacing: 4px; color: var(--accent);
+  text-transform: uppercase; margin-bottom: 14px; font-weight: 500;
+}
+.slide-title {
+  font-size: 36px; font-weight: 900; line-height: 1.3; margin-bottom: 18px;
+}
+.slide-title .accent { color: var(--accent); }
+.slide-title .red    { color: var(--red); }
+.slide-title .green  { color: var(--green); }
+.slide-title .teal   { color: var(--teal); }
+
+.slide-subtitle {
+  font-size: 16px; color: var(--gray-light); font-weight: 300;
+  margin-bottom: 24px; line-height: 1.6;
+}
+
+/* ── Cards ── */
+.card-row { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+.card {
+  flex: 1; min-width: 150px;
+  background: var(--navy-light);
+  border: 1px solid rgba(232,168,56,0.15);
+  border-radius: 12px; padding: 20px;
+}
+.card.highlight {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--navy-light), var(--navy-mid));
+}
+.card-label { font-size: 11px; color: var(--gray); letter-spacing: 2px; margin-bottom: 7px; text-transform: uppercase; }
+.card-value { font-size: 30px; font-weight: 900; color: var(--accent); margin-bottom: 4px; line-height: 1.1; }
+.card-value.white { color: var(--white); }
+.card-value.red   { color: var(--red); }
+.card-value.green { color: var(--green); }
+.card-value.blue  { color: var(--blue); }
+.card-value.teal  { color: var(--teal); }
+.card-desc { font-size: 12px; color: var(--gray-light); line-height: 1.5; margin-top: 4px; }
+
+/* ── Formula box ── */
+.formula-box {
+  background: var(--navy-light);
+  border-left: 4px solid var(--accent);
+  padding: 18px 24px;
+  border-radius: 0 12px 12px 0;
+  margin: 14px 0;
+  font-size: 15px; line-height: 2;
+  color: var(--gray-light);
+}
+.formula-box .val    { color: var(--accent); font-weight: 700; }
+.formula-box .result { color: var(--white); font-weight: 900; font-size: 20px; }
+
+/* ── Alerts ── */
+.alert {
+  background: rgba(232,84,84,0.1);
+  border: 1px solid rgba(232,84,84,0.3);
+  border-radius: 12px; padding: 16px 22px;
+  margin-top: 16px; color: var(--red); font-weight: 500; font-size: 14px;
+}
+.alert-gold {
+  background: rgba(232,168,56,0.1);
+  border: 1px solid rgba(232,168,56,0.3);
+  border-radius: 12px; padding: 16px 22px;
+  margin-top: 16px; color: var(--accent); font-weight: 500; font-size: 14px;
+}
+
+/* ── Timeline ── */
+.timeline { display: flex; flex-direction: column; gap: 0; margin-top: 10px; }
+.timeline-item { display: flex; align-items: stretch; min-height: 62px; }
+.timeline-left { width: 68px; display: flex; flex-direction: column; align-items: center; }
+.timeline-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 4px; z-index: 1; }
+.timeline-line { width: 2px; flex: 1; background: rgba(232,168,56,0.3); }
+.timeline-right { flex: 1; padding: 0 0 14px 12px; }
+.timeline-week { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 1px; margin-bottom: 3px; }
+.timeline-title { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 2px; }
+.timeline-desc { font-size: 11px; color: var(--gray); line-height: 1.5; }
+.temp-badge {
+  display: inline-block; background: rgba(232,168,56,0.15);
+  color: var(--accent); font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px; margin-left: 6px;
+}
+
+/* ── Phase cards ── */
+.phase-row { display: flex; gap: 16px; margin-top: 16px; }
+.phase-card {
+  flex: 1; border-radius: 12px; padding: 22px;
+  position: relative; overflow: hidden;
+}
+.phase-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.phase-land  { background: var(--navy-light); border: 1px solid rgba(74,158,255,0.3); }
+.phase-land::before  { background: var(--blue); }
+.phase-prove { background: var(--navy-light); border: 1px solid rgba(232,168,56,0.3); }
+.phase-prove::before { background: var(--accent); }
+.phase-expand{ background: var(--navy-light); border: 1px solid rgba(61,214,140,0.3); }
+.phase-expand::before{ background: var(--green); }
+
+.phase-label { font-size: 11px; letter-spacing: 3px; margin-bottom: 7px; font-weight: 700; }
+.phase-land  .phase-label { color: var(--blue); }
+.phase-prove .phase-label { color: var(--accent); }
+.phase-expand .phase-label { color: var(--green); }
+.phase-value { font-size: 26px; font-weight: 900; color: var(--white); margin-bottom: 8px; }
+.phase-list { list-style: none; font-size: 12px; color: var(--gray-light); line-height: 1.8; }
+.phase-list li::before { content: '→ '; color: var(--gray); }
+
+/* ── Pillars ── */
+.pillar-row { display: flex; gap: 16px; margin-top: 18px; }
+.pillar {
+  flex: 1; background: var(--navy-light);
+  border-radius: 12px; padding: 20px;
+  text-align: center; border-top: 4px solid;
+}
+.pillar:nth-child(1) { border-color: var(--blue); }
+.pillar:nth-child(2) { border-color: var(--accent); }
+.pillar:nth-child(3) { border-color: var(--green); }
+.pillar-num { font-size: 42px; font-weight: 900; margin-bottom: 4px; line-height: 1; }
+.pillar:nth-child(1) .pillar-num { color: var(--blue); }
+.pillar:nth-child(2) .pillar-num { color: var(--accent); }
+.pillar:nth-child(3) .pillar-num { color: var(--green); }
+.pillar-label { font-size: 10px; color: var(--gray); margin-bottom: 8px; letter-spacing: 2px; }
+.pillar-title { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+.pillar-desc  { font-size: 11px; color: var(--gray-light); line-height: 1.5; }
+
+/* ── Bullet list ── */
+.bullet-list { list-style: none; margin-top: 10px; }
+.bullet-list li {
+  padding: 5px 0; font-size: 14px; color: var(--gray-light);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex; align-items: center; gap: 10px;
+}
+.bullet-list li .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.bullet-list li strong { color: var(--white); }
+
+/* ── KPI grid ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 12px; }
+.kpi-item { background: var(--navy-light); border-radius: 10px; padding: 14px; text-align: center; }
+.kpi-item .kpi-val   { font-size: 22px; font-weight: 900; color: var(--accent); }
+.kpi-item .kpi-label { font-size: 11px; color: var(--gray); margin-top: 4px; }
+
+/* ── Cover ── */
+.slide-cover {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  text-align: center; justify-content: center; align-items: center;
+}
+.cover-badge {
+  display: inline-block;
+  border: 1px solid var(--accent); color: var(--accent);
+  font-size: 12px; letter-spacing: 3px;
+  padding: 7px 22px; border-radius: 30px; margin-bottom: 26px;
+}
+.cover-title { font-size: 24px; font-weight: 300; color: var(--gray-light); margin-bottom: 8px; }
+.cover-main { font-size: 44px; font-weight: 900; line-height: 1.25; margin-bottom: 12px; }
+.cover-main .num { color: var(--accent); font-size: 58px; }
+.cover-sub { font-size: 15px; color: var(--gray); margin-top: 20px; font-weight: 300; }
+.cover-sub strong { color: var(--white); font-weight: 500; }
+.cover-divider { width: 60px; height: 2px; background: var(--accent); margin: 24px auto; }
+
+/* ── Two-col ── */
+.two-col { display: flex; gap: 30px; align-items: flex-start; }
+.two-col > div { flex: 1; }
+
+/* ── Why Now box ── */
+.why-now-box {
+  background: linear-gradient(135deg, rgba(232,168,56,0.08), rgba(232,84,84,0.05));
+  border: 1px solid rgba(232,168,56,0.2);
+  border-radius: 16px; padding: 30px;
+  margin-top: 18px; text-align: center;
+}
+.why-now-box p { font-size: 17px; line-height: 2.1; color: var(--gray-light); }
+.why-now-box strong { color: var(--white); font-weight: 700; }
+.why-now-box .critical { color: var(--red); font-weight: 700; }
+
+/* ── Summary grid ── */
+.summary-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; margin-top: 18px; }
+.summary-item {
+  background: var(--navy-light); border-radius: 12px;
+  padding: 18px; border-left: 4px solid var(--accent);
+}
+.summary-item .s-label { font-size: 11px; color: var(--gray); letter-spacing: 2px; margin-bottom: 6px; }
+.summary-item .s-value { font-size: 18px; font-weight: 900; color: var(--white); }
+.summary-item .s-desc  { font-size: 12px; color: var(--gray-light); margin-top: 5px; line-height: 1.5; }
+
+/* ── Data table ── */
+.data-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.data-table th {
+  text-align: left; padding: 9px 12px;
+  font-size: 11px; letter-spacing: 2px; color: var(--gray);
+  text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.data-table td {
+  padding: 10px 12px; font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: var(--gray-light);
+}
+.data-table td.accent { color: var(--accent); font-weight: 700; }
+.data-table td.white  { color: var(--white); font-weight: 700; }
+
+/* ── Target tags ── */
+.target-tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.target-tag {
+  background: rgba(74,158,255,0.12); border: 1px solid rgba(74,158,255,0.3);
+  color: var(--blue); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+}
+.target-tag.teal {
+  background: rgba(45,212,191,0.12); border-color: rgba(45,212,191,0.3); color: var(--teal);
+}
+
+/* ── Tier badge ── */
+.tier-badge {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;
+}
+.tier-1 { background: rgba(232,84,84,0.15); border: 1px solid rgba(232,84,84,0.4); color: var(--red); }
+.tier-2 { background: rgba(232,168,56,0.15); border: 1px solid rgba(232,168,56,0.4); color: var(--accent); }
+
+/* ── Clock badge (urgency) ── */
+.urgency-bar {
+  display: flex; gap: 12px; margin-top: 16px;
+}
+.urgency-item {
+  flex: 1; background: var(--navy-light);
+  border-radius: 10px; padding: 16px 18px;
+  border-top: 3px solid var(--red);
+  text-align: center;
+}
+.urgency-item .u-val { font-size: 22px; font-weight: 900; color: var(--red); }
+.urgency-item .u-label { font-size: 11px; color: var(--gray); margin-top: 4px; }
+
+/* ── Scrollbar ── */
+.slide::-webkit-scrollbar { width: 4px; }
+.slide::-webkit-scrollbar-track { background: transparent; }
+.slide::-webkit-scrollbar-thumb { background: rgba(232,168,56,0.3); border-radius: 2px; }
+
+@media print {
+  .slide { position: relative; opacity: 1; transform: none; pointer-events: auto; page-break-after: always; min-height: 100vh; }
+  .nav, .page-indicator, .progress-bar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="page-indicator" id="pageIndicator"></div>
+
+<div class="slide-container" id="slideContainer">
+
+  <!-- ============================== Slide 1: Cover ============================== -->
+  <div class="slide slide-cover active" data-index="0">
+    <div class="cover-badge">CONFIDENTIAL — LAND フェーズ</div>
+    <div class="cover-title">株式会社SEEZ</div>
+    <div class="cover-main">
+      BIM義務化特需を<br>
+      「仕組み」で獲りにいく<br>
+      <span class="num">月次+¥1,500万</span>へ
+    </div>
+    <div class="cover-divider"></div>
+    <p style="font-size:15px;color:var(--gray-light);line-height:1.9;max-width:640px;">
+      BIMコンサルティング × デジタルブランディング × 人材育成<br>
+      Autodesk公認 Service Provider ／ 2016年設立・創業10期目<br>
+      ABM型エンタープライズ営業転換シナリオ
+    </p>
+    <div class="cover-sub" style="margin-top:20px;">
+      作成日：<strong>2026年3月8日</strong>　　
+      対象担当：<strong>大槻 成弘 代表取締役社長</strong><br>
+      営業主体：<strong>アイドマ・ホールディングス</strong> — Relation Marketing Unit
+    </div>
+  </div>
+
+  <!-- ============================== Slide 2: Hypothesis 1 ============================== -->
+  <div class="slide" data-index="1">
+    <div class="slide-label">第１章　Executive Hypotheses</div>
+    <div class="slide-title">仮説①：BIM市場は<span class="accent">「義務化ショック」</span>により<br>定着コンサル需要が急拡大する</div>
+
+    <div class="card-row">
+      <div class="card">
+        <div class="card-label">BIM市場規模（2033年）</div>
+        <div class="card-value">¥3,900億</div>
+        <div class="card-desc">CAGR 約14%で成長継続</div>
+      </div>
+      <div class="card">
+        <div class="card-label">大手ゼネコン導入率</div>
+        <div class="card-value white">80%以上</div>
+        <div class="card-desc">1,000名以上の大手（2025年）</div>
+      </div>
+      <div class="card">
+        <div class="card-label">建設業全体 導入率</div>
+        <div class="card-value red">約40%</div>
+        <div class="card-desc">積極活用できているのは約30%</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">2026年 分水嶺</div>
+        <div class="card-value" style="font-size:22px;color:var(--red);">BIM図面<br>審査開始</div>
+        <div class="card-desc">事実上の義務化フェーズ到来</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      日本の建設業界は <span class="val">「BIM導入期」</span> から <span class="val">「BIM義務化期」</span> に移行中<br>
+      → 中堅・中小建設会社は短期間での導入を迫られる<br>
+      → しかし多くの企業は「ツール導入」止まりで<span class="result">組織的活用ができていない</span>
+    </div>
+
+    <div class="alert-gold" style="text-align:center; font-size:16px; padding:18px 26px;">
+      BIM市場は今
+      <strong style="color:var(--white);">「導入支援」から「定着コンサル市場」へ急拡大</strong>している。<br>
+      SEEZの専門性が最も高く評価される時代が、今まさに始まっている。
+    </div>
+  </div>
+
+  <!-- ============================== Slide 3: Hypothesis 2 ============================== -->
+  <div class="slide" data-index="2">
+    <div class="slide-label">第１章　Executive Hypotheses</div>
+    <div class="slide-title">仮説②：SEEZの営業は<br><span class="accent">「機会の波」</span>に乗り切れていない</div>
+
+    <div class="card-row" style="margin-bottom:8px;">
+      <div class="card">
+        <div class="card-label">案件単価</div>
+        <div class="card-value white">¥300万〜<br>3,000万</div>
+        <div class="card-desc">1社あたり年間コンサル料</div>
+      </div>
+      <div class="card">
+        <div class="card-label">新規顧客開拓</div>
+        <div class="card-value red">紹介依存</div>
+        <div class="card-desc">再現性・スケール化ができない</div>
+      </div>
+      <div class="card">
+        <div class="card-label">ターゲット市場</div>
+        <div class="card-value white">中堅ゼネコン<br>約3,000社</div>
+        <div class="card-desc">未接触のまま眠っている市場</div>
+      </div>
+      <div class="card">
+        <div class="card-label">営業パイプライン</div>
+        <div class="card-value red">不安定</div>
+        <div class="card-desc">案件供給に再現性がない</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <strong style="color:var(--accent);">SEEZの強み</strong>：BIM導入〜定着〜組織変革まで一気通貫支援できる稀少な企業<br>
+      しかし現在の営業は <span class="val">紹介・人脈中心</span> → 市場機会に対して接触量が圧倒的に不足<br>
+      → 案件規模は大きいが、 <span class="result">パイプラインが細く成約が不安定</span>
+    </div>
+
+    <div class="alert" style="font-size:15px;">
+      機会はある。しかし営業構造が市場成長に追いついていない。<br>
+      <strong style="color:var(--white);">今のままでは2026年の義務化特需を、競合他社に丸ごと奪われる。</strong>
+    </div>
+  </div>
+
+  <!-- ============================== Slide 4: Hypothesis 3 ============================== -->
+  <div class="slide" data-index="3">
+    <div class="slide-label">第１章　Executive Hypotheses</div>
+    <div class="slide-title">仮説③：SEEZの経営ボトルネックは<br><span class="accent">3つの営業インフラ不足</span>に集約される</div>
+
+    <div class="card-row">
+      <div class="card highlight">
+        <div class="card-label">ボトルネック ①</div>
+        <div class="card-value white" style="font-size:20px;">新規開拓<br>再現性ゼロ</div>
+        <div class="card-desc">紹介に依存した新規顧客開拓は<br>仕組み化・スケール化が不可能。<br>担当者退職で即パイプ消失。</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">ボトルネック ②</div>
+        <div class="card-value white" style="font-size:20px;">市場認知<br>圧倒的不足</div>
+        <div class="card-desc">SEEZの独自メソッド・実績が<br>3,000社の中堅ゼネコンに届いていない。<br>「知られていない」だけで失注。</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">ボトルネック ③</div>
+        <div class="card-value white" style="font-size:20px;">パイプライン<br>構造的に細い</div>
+        <div class="card-desc">月次接触数は数件レベル（推定）。<br>義務化特需を取りきるには<br>月300社規模の接触が必要。</div>
+      </div>
+    </div>
+
+    <div class="formula-box" style="margin-top:16px;">
+      ターゲット市場：<span class="val">中堅建設会社 約3,000社</span><br>
+      現状接触数：<span class="val" style="color:var(--red);">月数件レベル</span>（推定）　→　必要接触数：<span class="val">月300社</span><br>
+      → ギャップ：<span class="result">月あたり接触数が50〜100倍 不足している</span>
+    </div>
+
+    <div class="alert-gold" style="text-align:center; font-size:16px;">
+      SEEZは<strong style="color:var(--white);">「商品」ではなく「営業構造」がボトルネック。</strong><br>
+      営業インフラを構築すれば、建設DXコンサル市場のリーダーになれる。
+    </div>
+  </div>
+
+  <!-- ============================== Slide 5: Target Design ============================== -->
+  <div class="slide" data-index="4">
+    <div class="slide-label">第２章　Breakthrough Design ① ターゲット設計</div>
+    <div class="slide-title">攻略対象の<span class="accent">Tier設計</span>：<br>Tier1 300社を制すれば売上構造が変わる</div>
+
+    <div class="two-col">
+      <div>
+        <span class="tier-badge tier-1">TIER 1 — 最優先</span>
+        <div style="font-size:15px;font-weight:700;color:var(--white);margin:10px 0 4px;">中堅ゼネコン・建設会社<br>従業員100〜1,000名</div>
+        <div style="font-size:13px;color:var(--gray-light);margin-bottom:12px;">全国 約3,000社 ／ ABM優先 300社</div>
+        <div class="target-tags">
+          <div class="target-tag">準大手ゼネコン</div>
+          <div class="target-tag">地方中堅建設会社</div>
+          <div class="target-tag">専門工事会社</div>
+          <div class="target-tag">建築設計事務所（大）</div>
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          特徴：BIM人材不足 ＋ 組織導入未整備 ＋ <span class="val">DX投資予算あり</span><br>
+          Tier1 300社 × 商談化率 <span class="val">5%</span> ＝ <span class="result">月次商談15件</span><br>
+          受注率 <span class="val">20〜33%</span> ＝ <span class="result">受注3〜5社/月</span>
+        </div>
+        <div class="card" style="margin-top:12px;border-color:var(--red);">
+          <div class="card-label" style="color:var(--red);">2026年 義務化プレッシャー</div>
+          <div class="card-value red" style="font-size:22px;">今すぐ動かないと間に合わない</div>
+          <div class="card-desc">BIM図面審査開始まで残り約12ヶ月。中堅建設会社の焦りが最大値に</div>
+        </div>
+      </div>
+      <div>
+        <span class="tier-badge tier-2">TIER 2 — 次フェーズ</span>
+        <div style="font-size:15px;font-weight:700;color:var(--white);margin:10px 0 4px;">建築設計事務所・工務店<br>従業員30〜100名</div>
+        <div style="font-size:13px;color:var(--gray-light);margin-bottom:12px;">全国 約10,000社 ／ PROVE以降に展開</div>
+        <div class="target-tags">
+          <div class="target-tag teal">中規模設計事務所</div>
+          <div class="target-tag teal">地域工務店</div>
+          <div class="target-tag teal">ハウスメーカー（中堅）</div>
+        </div>
+        <ul class="bullet-list" style="margin-top:14px;">
+          <li><span class="dot"></span>BIMの必要性は感じているが<strong>導入のきっかけがない</strong></li>
+          <li><span class="dot"></span>大手コンサルは高すぎて<strong>手が届かない</strong></li>
+          <li><span class="dot"></span>SEEZの<strong>実務密着型サポート</strong>が最も刺さるセグメント</li>
+          <li><span class="dot"></span>潜在市場規模は<strong>Tier1の3倍以上</strong></li>
+        </ul>
+        <div class="card highlight" style="margin-top:14px;">
+          <div class="card-label">Tier1 攻略後の追加ポテンシャル</div>
+          <div class="card-value green">ARR +¥2〜10億</div>
+          <div class="card-desc">Tier2 展開でARRが一気に跳ね上がる</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== Slide 6: 3-Layer Strategy ============================== -->
+  <div class="slide" data-index="5">
+    <div class="slide-label">第２章　Breakthrough Design ② 攻略戦略</div>
+    <div class="slide-title"><span class="accent">3レイヤーアプローチ</span>：<br>量 → 温度 → 関係性 の順で構築する</div>
+
+    <div class="pillar-row">
+      <div class="pillar">
+        <div class="pillar-num">300社</div>
+        <div class="pillar-label">LAYER 1 — OUTBOUND</div>
+        <div class="pillar-title">市場接触量を最大化</div>
+        <div class="pillar-desc">月次300社アウトバウンド<br>商談化率5% → 商談15件/月<br>ABM自動化で効率5倍</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">50社</div>
+        <div class="pillar-label">LAYER 2 — WARM FOCUS</div>
+        <div class="pillar-title">反応企業へ集中営業</div>
+        <div class="pillar-desc">Layer1の反応企業を抽出<br>コンサルタントが直接フォロー<br>受注率30%→受注3〜5社/月</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">10〜20社</div>
+        <div class="pillar-label">LAYER 3 — KEY ACCOUNT</div>
+        <div class="pillar-title">大手と長期関係構築</div>
+        <div class="pillar-desc">準大手・大手への役員接触<br>年間包括BIM支援契約<br>1社あたり¥1,000万〜3,000万</div>
+      </div>
+    </div>
+
+    <div class="formula-box" style="margin-top:18px; text-align:center;">
+      Layer 1＋2＋3 合計 ＝ <span class="result">月次追加売上 ¥1,500万〜2,500万</span><br>
+      <span style="font-size:13px;color:var(--gray);">現状の紹介営業比 → 接触効率 <span style="color:var(--accent);font-weight:700;">50〜100倍</span> 向上</span>
+    </div>
+
+    <div class="alert-gold" style="text-align:center; font-size:15px; padding:16px 22px;">
+      ABMシグナル検知：<strong style="color:var(--white);">「BIM担当者を新規採用中」「設計部門のIT投資を増額」「BIM補助金申請済み」</strong><br>
+      → 今まさに課題を抱えている企業だけに集中アプローチ → 商談化率が一気に跳ね上がる
+    </div>
+  </div>
+
+  <!-- ============================== Slide 7: Stakeholder Map ============================== -->
+  <div class="slide" data-index="6">
+    <div class="slide-label">第２章　Breakthrough Design — Stakeholder Map</div>
+    <div class="slide-title"><span class="accent">意思決定構造</span>と攻略設計</div>
+    <div class="slide-subtitle">誰が課題を感じ、誰が予算を握り、誰が最終承認するか</div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ロール</th>
+          <th>役職 / ポジション</th>
+          <th>課題認識</th>
+          <th>攻略アクション</th>
+          <th>温度目標</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span style="color:var(--red);font-weight:700;">Economic Buyer</span></td>
+          <td class="white">大槻 成弘<br><span style="font-size:12px;color:var(--gray);">代表取締役社長（創業者）</span></td>
+          <td class="accent">新規開拓の停滞<br>義務化特需の取り逃がしリスク</td>
+          <td>ABM投資対効果モデル提示<br>PoC契約クロージング</td>
+          <td class="accent">Week 5 → 100</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--accent);font-weight:700;">Champion</span></td>
+          <td class="white">営業責任者 / 事業開発担当<br><span style="font-size:12px;color:var(--gray);">新規案件獲得の主担当</span></td>
+          <td>案件獲得の属人化<br>パイプラインの不安定さ</td>
+          <td>月次商談15件の供給を実証<br>社内稟議・推進のサポート</td>
+          <td class="accent">Week 3 → 70</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--green);font-weight:700;">Coach</span></td>
+          <td class="white">経営企画 / 管理部門<br><span style="font-size:12px;color:var(--gray);">ROI・コスト管理</span></td>
+          <td>投資対効果の見えにくさ<br>固定費増加への懸念</td>
+          <td>90日PoC ROI試算（成果報酬型）<br>人員採用コスト比較表提供</td>
+          <td class="accent">Week 4 → 85</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--blue);font-weight:700;">Influencer</span></td>
+          <td class="white">コンサルタント（現場）<br><span style="font-size:12px;color:var(--gray);">顧客支援・案件実行</span></td>
+          <td>案件供給不安定<br>自分で営業もしなければならない</td>
+          <td>「商談を届けるだけ」の体験提供<br>現場の負担軽減・賛同獲得</td>
+          <td class="accent">Week 2 → 55</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="formula-box" style="margin-top:14px;">
+      攻略順序：<span class="val">営業責任者</span>（Champion形成）
+      → <span class="val">経営企画</span>（ROI承認）
+      → <span class="result">大槻社長</span>（PoC決裁・クロージング）
+    </div>
+  </div>
+
+  <!-- ============================== Slide 8: Aidma's Role ============================== -->
+  <div class="slide" data-index="7">
+    <div class="slide-label">第２章　Breakthrough Design ④ アイドマの役割</div>
+    <div class="slide-title">アイドマが構築する<span class="accent">営業インフラ</span>：<br>「紹介待ち」から「案件供給装置」へ</div>
+
+    <div class="two-col">
+      <div>
+        <div style="font-size:13px;color:var(--gray);letter-spacing:2px;margin-bottom:12px;">アイドマが提供する4つの機能</div>
+        <div class="card" style="margin-bottom:10px;border-left:3px solid var(--blue);">
+          <div class="card-label" style="color:var(--blue);">① ターゲットリスト構築</div>
+          <div class="card-desc">中堅ゼネコン・建設会社 300社を<br>BIM義務化インパクト × 企業規模 × 予算シグナルで精緻に選定</div>
+        </div>
+        <div class="card" style="margin-bottom:10px;border-left:3px solid var(--accent);">
+          <div class="card-label" style="color:var(--accent);">② アウトバウンド設計 × 自動化</div>
+          <div class="card-desc">手紙・電話・メールのマルチチャネル<br>5週間コンタクトアーキテクチャで温度を段階的に上げる</div>
+        </div>
+        <div class="card" style="margin-bottom:10px;border-left:3px solid var(--green);">
+          <div class="card-label" style="color:var(--green);">③ 営業シナリオ × コンテンツ生成</div>
+          <div class="card-desc">「2026年義務化インパクト診断レポート」など<br>SEEZの専門性を伝えるコンテンツを量産・自動配信</div>
+        </div>
+        <div class="card" style="border-left:3px solid var(--teal);">
+          <div class="card-label" style="color:var(--teal);">④ 温度可視化 × 商談引き渡し</div>
+          <div class="card-desc">接触記録・反応スコアをダッシュボードで管理<br>温度が高い企業だけをSEEZコンサルタントに引き渡す</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;color:var(--gray);letter-spacing:2px;margin-bottom:12px;">導入前後の比較</div>
+        <table class="data-table" style="font-size:13px;">
+          <thead>
+            <tr><th>指標</th><th>現状（推定）</th><th>ABM導入後</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>月次接触数</td>
+              <td style="color:var(--red);">数件</td>
+              <td class="accent">300社</td>
+            </tr>
+            <tr>
+              <td>月次商談数</td>
+              <td style="color:var(--red);">1〜3件</td>
+              <td class="accent">15件</td>
+            </tr>
+            <tr>
+              <td>月次受注</td>
+              <td style="color:var(--red);">不安定</td>
+              <td class="accent">3〜5社</td>
+            </tr>
+            <tr>
+              <td>月次追加売上</td>
+              <td style="color:var(--red);">不明</td>
+              <td class="white">+¥1,500万〜</td>
+            </tr>
+            <tr>
+              <td>営業の再現性</td>
+              <td style="color:var(--red);">なし</td>
+              <td style="color:var(--green);font-weight:700;">仕組み化完了</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card highlight" style="margin-top:14px;">
+          <div class="card-label">PoC 投資対効果</div>
+          <div class="card-value green">3〜5倍</div>
+          <div class="card-desc">月次投資対比 売上貢献。成果報酬型でリスク最小</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== Slide 9: 5-Week Contact ============================== -->
+  <div class="slide" data-index="8">
+    <div class="slide-label">第３章　Multi-week Contact Architecture</div>
+    <div class="slide-title"><span class="accent">5週間</span>コンタクトアーキテクチャ</div>
+    <div class="slide-subtitle">教育 → 信頼 → 提案 → 意思決定 の順で関係を構築する</div>
+
+    <div class="two-col">
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 1 <span class="temp-badge">認知</span></div>
+            <div class="timeline-title">「2026年BIM義務化インパクト診断」レポート送付</div>
+            <div class="timeline-desc">御社規模・業種別の義務化影響試算書同封。問題意識の喚起 → 「今すぐ対処しなければ」</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 2 <span class="temp-badge">信頼</span></div>
+            <div class="timeline-title">電話フォロー ＋ 同業種BIM成功事例の共有</div>
+            <div class="timeline-desc">レポート確認の連絡。同規模・同業種でのBIM定着成功事例（生産性・コスト削減数値）を提示</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 3 <span class="temp-badge">関心</span></div>
+            <div class="timeline-title">オンライン課題ヒアリング（30分）</div>
+            <div class="timeline-desc">BIM導入・定着の現状課題を詳細ヒアリング。SEEZの「BIM5原則メソッド」の強みを具体的に紹介</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 4 <span class="temp-badge">検討</span></div>
+            <div class="timeline-title">カスタム「BIM定着ロードマップ」提案書の提出</div>
+            <div class="timeline-desc">ヒアリング内容に基づく個別ロードマップ提案。コスト・生産性改善シミュレーション付き。稟議支援</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 5 <span class="temp-badge">交渉</span></div>
+            <div class="timeline-title">大槻代表との直接面談 ＋ PoC合意</div>
+            <div class="timeline-desc">代表・決裁者との最終面談。90日PoCの具体条件合意 → 契約締結。「まず試す」ハードルを最小化</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:13px;color:var(--gray);letter-spacing:2px;margin-bottom:10px;">温度スコア推移</div>
+        <table class="data-table" style="font-size:13px;">
+          <thead>
+            <tr><th>Week</th><th>温度</th><th>ゴール</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Week 1</td><td class="accent">20</td><td>義務化リスクの認知</td></tr>
+            <tr><td>Week 2</td><td class="accent">40</td><td>SEEZへの信頼醸成</td></tr>
+            <tr><td>Week 3</td><td class="accent">60</td><td>課題ヒアリング完了</td></tr>
+            <tr><td>Week 4</td><td class="accent">80</td><td>社内検討・稟議開始</td></tr>
+            <tr><td>Week 5</td><td class="white" style="font-weight:900;">100</td><td>PoC契約クロージング</td></tr>
+          </tbody>
+        </table>
+
+        <div class="kpi-grid" style="margin-top:14px; grid-template-columns:repeat(2,1fr);">
+          <div class="kpi-item">
+            <div class="kpi-val">300社</div>
+            <div class="kpi-label">90日 アプローチ対象</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val">15件</div>
+            <div class="kpi-label">月次商談創出目標</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val">3〜5社</div>
+            <div class="kpi-label">90日受注目標</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val" style="color:var(--green);">3〜5×</div>
+            <div class="kpi-label">PoC 投資対効果</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== Slide 10: LAND/PROVE/EXPAND ============================== -->
+  <div class="slide" data-index="9">
+    <div class="slide-label">第４章　Revenue Scenario</div>
+    <div class="slide-title">3フェーズ収益シナリオ：<span class="accent">LAND → PROVE → EXPAND</span></div>
+
+    <div class="phase-row">
+      <div class="phase-card phase-land">
+        <div class="phase-label">LAND — 90日 PoC</div>
+        <div class="phase-value">受注3〜5社/月</div>
+        <ul class="phase-list">
+          <li>Tier1 300社にABMアウトバウンド</li>
+          <li>月次商談15件を安定創出</li>
+          <li>90日で受注3〜5社の新規契約</li>
+          <li>月次追加売上 ¥900万〜2,500万</li>
+          <li>ROI 3〜5倍の実証 → PROVE移行</li>
+        </ul>
+      </div>
+      <div class="phase-card phase-prove">
+        <div class="phase-label">PROVE — 6ヶ月</div>
+        <div class="phase-value">累積20〜40社</div>
+        <ul class="phase-list">
+          <li>LANDの成功モデルをTier2へ横展開</li>
+          <li>設計事務所・工務店 1,000社対象</li>
+          <li>6ヶ月累積 新規受注20〜40社</li>
+          <li>ARR ¥6,000万〜2億</li>
+          <li>BIM定着コンサルの第一想起企業へ</li>
+        </ul>
+      </div>
+      <div class="phase-card phase-expand">
+        <div class="phase-label">EXPAND — 12〜24ヶ月</div>
+        <div class="phase-value">ARR ¥5〜10億</div>
+        <ul class="phase-list">
+          <li>全国建設会社・設計事務所 5,000社+</li>
+          <li>地方建設会社・ハウスメーカー展開</li>
+          <li>年間追加売上 ARR ¥5〜10億</li>
+          <li>建設DXコンサル企業として業界No.1へ</li>
+          <li>LTV ¥5億以上の長期パートナー</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-box" style="margin-top:16px; text-align:center;">
+      PoC成功の定義：受注3社 × 平均 <span class="val">¥300〜500万/社</span> ＝ <span class="result">月次 ¥900万〜1,500万 の新規売上創出</span><br>
+      <span style="font-size:13px;color:var(--gray);">（投資対比3倍以上でPROVEフェーズへ自動移行）</span>
+    </div>
+  </div>
+
+  <!-- ============================== Slide 11: Roadmap ============================== -->
+  <div class="slide" data-index="10">
+    <div class="slide-label">第４章　Revenue Scenario — 12ヶ月ロードマップ</div>
+    <div class="slide-title">12ヶ月収益ロードマップ：<span class="accent">月次+¥1,500万 → ARR ¥5〜10億</span>へ</div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>フェーズ</th>
+          <th>期間</th>
+          <th>主要アクション</th>
+          <th>KPI目標</th>
+          <th>月次新規売上</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span style="color:var(--blue);font-weight:700;">LAND</span></td>
+          <td class="white">Month 1〜3</td>
+          <td>Tier1 300社 ABMアウトバウンド開始<br>5週間コンタクトアーキテクチャ実行</td>
+          <td class="accent">商談15件/月<br>受注3〜5社</td>
+          <td class="white">¥900万〜2,500万</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--accent);font-weight:700;">PROVE</span></td>
+          <td class="white">Month 4〜6</td>
+          <td>Tier2（設計事務所・工務店）1,000社展開<br>成功モデルのプロセス化・再現化</td>
+          <td class="accent">新規20〜40社<br>ARR ¥6,000万〜2億</td>
+          <td class="white">¥3,000万〜6,000万</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--green);font-weight:700;">EXPAND</span></td>
+          <td class="white">Month 7〜12</td>
+          <td>全国 5,000社以上フルカバレッジ<br>地方建設会社・ハウスメーカー展開</td>
+          <td class="accent">月次新規10社以上<br>ARR ¥5〜10億</td>
+          <td class="white">¥5,000万〜1億</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--accent);font-weight:700;">PARTNER</span></td>
+          <td class="white">Month 13〜24</td>
+          <td>建設DXコンサル企業として業界定着<br>営業インフラ内製化支援・長期協業</td>
+          <td class="accent">ARR ¥5〜10億<br>LTV ¥5億以上</td>
+          <td class="white">持続的成長</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card-row" style="margin-top:14px;">
+      <div class="card highlight">
+        <div class="card-label">Month 3 新規月次売上</div>
+        <div class="card-value green">¥1,500万〜</div>
+        <div class="card-desc">90日PoC 受注3〜5社分</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">Month 6 累積ARR</div>
+        <div class="card-value">¥6,000万〜2億</div>
+        <div class="card-desc">PROVE フェーズ完了時</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">Month 12 年間ARR</div>
+        <div class="card-value white">¥5〜10億</div>
+        <div class="card-desc">EXPAND 完了・全国展開後</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">LTV（長期目標）</div>
+        <div class="card-value" style="color:var(--green);">¥5億+</div>
+        <div class="card-desc">建設DX長期パートナーとして</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== Slide 12: Why Now ============================== -->
+  <div class="slide" data-index="11">
+    <div class="slide-label">第５章　Why Now</div>
+    <div class="slide-title">なぜ<span class="accent">今すぐ</span>行動しなければならないのか</div>
+
+    <div class="urgency-bar">
+      <div class="urgency-item">
+        <div class="u-val">2026年</div>
+        <div class="u-label">BIM図面審査開始<br>義務化フェーズ到来</div>
+      </div>
+      <div class="urgency-item">
+        <div class="u-val">CAGR 14%</div>
+        <div class="u-label">BIM市場急拡大中<br>2033年 ¥3,900億へ</div>
+      </div>
+      <div class="urgency-item">
+        <div class="u-val">3,000社</div>
+        <div class="u-label">中堅ゼネコン<br>未接触のまま眠っている</div>
+      </div>
+      <div class="urgency-item">
+        <div class="u-val">今が唯一</div>
+        <div class="u-label">先着アドバンテージを<br>確保できるタイミング</div>
+      </div>
+    </div>
+
+    <div class="card-row" style="margin-top:14px;">
+      <div class="card" style="border-color:var(--red);">
+        <div class="card-label" style="color:var(--red);">外部圧力</div>
+        <div class="card-value red" style="font-size:18px;">大手ITコンサルが<br>中堅市場に参入加速</div>
+        <div class="card-desc">アクセンチュア・NTTデータ等が<br>BIM義務化を商機と見て動き始めている</div>
+      </div>
+      <div class="card" style="border-color:var(--accent);">
+        <div class="card-label" style="color:var(--accent);">市場機会</div>
+        <div class="card-value" style="font-size:18px;">義務化前の<br>「駆け込み需要」が最大に</div>
+        <div class="card-desc">2025〜2026年は中堅建設会社の<br>BIM投資意欲が過去最高。今が旬</div>
+      </div>
+      <div class="card" style="border-color:var(--green);">
+        <div class="card-label" style="color:var(--green);">SEEZの優位性</div>
+        <div class="card-value green" style="font-size:18px;">Autodesk公認 ×<br>実務密着の差別化</div>
+        <div class="card-desc">大手コンサルが手を出せない<br>中堅・現場密着サポートはSEEZだけ</div>
+      </div>
+    </div>
+
+    <div class="why-now-box" style="margin-top:14px;">
+      <p>
+        <strong>2026年BIM義務化</strong>という外部タイムリミットが迫っている今、<br>
+        <span class="critical">6ヶ月後に競合が中堅市場を席巻してから動いても遅い。</span><br>
+        <strong>今すぐABM型営業への転換を開始すれば</strong>、<br>
+        中堅ゼネコン3,000社への<strong>先着ポジション</strong>を確保できる。
+      </p>
+    </div>
+  </div>
+
+  <!-- ============================== Slide 13: Summary ============================== -->
+  <div class="slide" data-index="12">
+    <div class="slide-label">第６章　Summary &amp; Next Step</div>
+    <div class="slide-title"><span class="accent">合意すべき3つのこと</span></div>
+
+    <div class="summary-grid">
+      <div class="summary-item">
+        <div class="s-label">PROBLEM — 課題</div>
+        <div class="s-value">営業構造がボトルネック</div>
+        <div class="s-desc">紹介依存・再現性ゼロ・パイプライン細い。中堅ゼネコン3,000社に対して月数件しかアプローチできていない現状。2026年義務化特需を取り逃がすリスク。</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">SOLUTION — 解決策</div>
+        <div class="s-value">ABM型3レイヤー営業</div>
+        <div class="s-desc">Layer1（300社アウトバウンド）→ Layer2（温感50社集中）→ Layer3（Key Account 10〜20社）の3層構造で月次商談15件・受注3〜5社を仕組み化する。</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">RESULT — 成果</div>
+        <div class="s-value">月次+¥1,500万 → ARR ¥5〜10億</div>
+        <div class="s-desc">90日PoC：受注3〜5社（¥900万〜2,500万/月）。6ヶ月：新規20〜40社（ARR ¥6,000万〜2億）。12〜24ヶ月：全国展開（ARR ¥5〜10億）。LTV ¥5億以上。</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">NEXT STEP — 行動</div>
+        <div class="s-value">90日 PoC を今すぐ開始</div>
+        <div class="s-desc">① Tier1 300社ABMアウトバウンド開始　② 90日PoCで営業モデルを実証（ROI3〜5倍）　③ 成功後 全国展開へ。SEEZを建設DX市場のリーディング企業へ。</div>
+      </div>
+    </div>
+
+    <div class="alert-gold" style="text-align:center; font-size:17px; padding:20px 28px; margin-top:14px;">
+      <strong style="font-size:20px;color:var(--white);">営業を仕組み化すれば、SEEZは建設DX市場のリーディング企業になれる。</strong><br>
+      <span style="font-size:14px;color:var(--gray-light);margin-top:6px;display:block;">アイドマ・ホールディングス Relation Marketing Unit<br>担当：__________________　TEL：__________________</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prevBtn" onclick="changeSlide(-1)">&#8592;</button>
+  <button id="nextBtn" onclick="changeSlide(1)">&#8594;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let current = 0;
+
+  function updateUI() {
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === current) s.classList.add('active');
+      else if (i < current) s.classList.add('prev');
+    });
+    document.getElementById('progressBar').style.width = ((current + 1) / totalSlides * 100) + '%';
+    document.getElementById('pageIndicator').textContent = (current + 1) + ' / ' + totalSlides;
+    document.getElementById('prevBtn').style.opacity = current === 0 ? '0.3' : '1';
+    document.getElementById('nextBtn').style.opacity = current === totalSlides - 1 ? '0.3' : '1';
+  }
+
+  function changeSlide(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < totalSlides) { current = next; updateUI(); }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changeSlide(-1);
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend',   (e) => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+  });
+
+  updateUI();
+</script>
+</body>
+</html>

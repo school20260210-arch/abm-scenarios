@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アカウント攻略シナリオ｜株式会社ニッコー</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy: #0a1628;
+  --navy-light: #132240;
+  --navy-mid: #1a2d50;
+  --accent: #e8a838;
+  --accent-light: #f5c968;
+  --white: #ffffff;
+  --gray: #8a9bb5;
+  --gray-light: #c5d0e0;
+  --red: #e85454;
+  --green: #3dd68c;
+  --blue: #4a9eff;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.slide-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.slide {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px 80px;
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  pointer-events: none;
+  overflow-y: auto;
+}
+
+.slide.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.slide.prev {
+  opacity: 0;
+  transform: translateX(-60px);
+}
+
+/* ── Navigation ── */
+.nav {
+  position: fixed;
+  bottom: 30px;
+  right: 40px;
+  display: flex;
+  gap: 12px;
+  z-index: 100;
+}
+
+.nav button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav button:hover {
+  background: var(--accent);
+  color: var(--navy);
+}
+
+.page-indicator {
+  position: fixed;
+  bottom: 40px;
+  left: 40px;
+  font-size: 14px;
+  color: var(--gray);
+  z-index: 100;
+  letter-spacing: 2px;
+}
+
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  transition: width 0.5s ease;
+  z-index: 100;
+}
+
+/* ── Typography ── */
+.slide-label {
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.slide-title {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.3;
+  margin-bottom: 20px;
+}
+
+.slide-title .accent { color: var(--accent); }
+.slide-title .red    { color: var(--red); }
+.slide-title .green  { color: var(--green); }
+
+.slide-subtitle {
+  font-size: 17px;
+  color: var(--gray-light);
+  font-weight: 300;
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+
+.big-number {
+  font-size: 72px;
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.big-number small {
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--gray-light);
+}
+
+/* ── Cards ── */
+.card-row {
+  display: flex;
+  gap: 18px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.card {
+  flex: 1;
+  min-width: 160px;
+  background: var(--navy-light);
+  border: 1px solid rgba(232, 168, 56, 0.15);
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.card.highlight {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--navy-light), var(--navy-mid));
+}
+
+.card-label {
+  font-size: 12px;
+  color: var(--gray);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.card-value {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--accent);
+  margin-bottom: 4px;
+  line-height: 1.1;
+}
+
+.card-value.white { color: var(--white); }
+.card-value.red   { color: var(--red); }
+.card-value.green { color: var(--green); }
+.card-value.blue  { color: var(--blue); }
+
+.card-desc {
+  font-size: 13px;
+  color: var(--gray-light);
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+/* ── Formula / Hypothesis box ── */
+.formula-box {
+  background: var(--navy-light);
+  border-left: 4px solid var(--accent);
+  padding: 20px 26px;
+  border-radius: 0 12px 12px 0;
+  margin: 16px 0;
+  font-size: 16px;
+  line-height: 2;
+  color: var(--gray-light);
+}
+
+.formula-box .val    { color: var(--accent); font-weight: 700; }
+.formula-box .result { color: var(--white); font-weight: 900; font-size: 21px; }
+
+/* ── Alert boxes ── */
+.alert {
+  background: rgba(232, 84, 84, 0.1);
+  border: 1px solid rgba(232, 84, 84, 0.3);
+  border-radius: 12px;
+  padding: 18px 24px;
+  margin-top: 18px;
+  color: var(--red);
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.alert-gold {
+  background: rgba(232, 168, 56, 0.1);
+  border: 1px solid rgba(232, 168, 56, 0.3);
+  border-radius: 12px;
+  padding: 18px 24px;
+  margin-top: 18px;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* ── Timeline (5-week) ── */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 10px;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: stretch;
+  min-height: 64px;
+}
+
+.timeline-left {
+  width: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.timeline-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  margin-top: 4px;
+  z-index: 1;
+}
+
+.timeline-line {
+  width: 2px;
+  flex: 1;
+  background: rgba(232, 168, 56, 0.3);
+}
+
+.timeline-right {
+  flex: 1;
+  padding: 0 0 16px 14px;
+}
+
+.timeline-week {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+
+.timeline-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 3px;
+}
+
+.timeline-desc {
+  font-size: 12px;
+  color: var(--gray);
+  line-height: 1.5;
+}
+
+.temp-badge {
+  display: inline-block;
+  background: rgba(232, 168, 56, 0.15);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 20px;
+  margin-left: 6px;
+}
+
+/* ── Phase cards (LAND / PROVE / EXPAND) ── */
+.phase-row {
+  display: flex;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.phase-card {
+  flex: 1;
+  border-radius: 12px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.phase-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+}
+
+.phase-land  { background: var(--navy-light); border: 1px solid rgba(74,158,255,0.3); }
+.phase-land::before  { background: var(--blue); }
+.phase-prove { background: var(--navy-light); border: 1px solid rgba(232,168,56,0.3); }
+.phase-prove::before { background: var(--accent); }
+.phase-expand{ background: var(--navy-light); border: 1px solid rgba(61,214,140,0.3); }
+.phase-expand::before{ background: var(--green); }
+
+.phase-label { font-size: 11px; letter-spacing: 3px; margin-bottom: 8px; font-weight: 700; }
+.phase-land  .phase-label { color: var(--blue); }
+.phase-prove .phase-label { color: var(--accent); }
+.phase-expand .phase-label { color: var(--green); }
+
+.phase-value { font-size: 28px; font-weight: 900; color: var(--white); margin-bottom: 10px; }
+
+.phase-list { list-style: none; font-size: 13px; color: var(--gray-light); line-height: 1.8; }
+.phase-list li::before { content: '→ '; color: var(--gray); }
+
+/* ── 3-Pillar ── */
+.pillar-row {
+  display: flex;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.pillar {
+  flex: 1;
+  background: var(--navy-light);
+  border-radius: 12px;
+  padding: 22px;
+  text-align: center;
+  border-top: 4px solid;
+}
+
+.pillar:nth-child(1) { border-color: var(--blue); }
+.pillar:nth-child(2) { border-color: var(--accent); }
+.pillar:nth-child(3) { border-color: var(--green); }
+
+.pillar-num { font-size: 44px; font-weight: 900; margin-bottom: 4px; line-height: 1; }
+.pillar:nth-child(1) .pillar-num { color: var(--blue); }
+.pillar:nth-child(2) .pillar-num { color: var(--accent); }
+.pillar:nth-child(3) .pillar-num { color: var(--green); }
+
+.pillar-label { font-size: 11px; color: var(--gray); margin-bottom: 10px; letter-spacing: 2px; }
+.pillar-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.pillar-desc  { font-size: 12px; color: var(--gray-light); line-height: 1.5; }
+
+/* ── Bullet list ── */
+.bullet-list { list-style: none; margin-top: 10px; }
+.bullet-list li {
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--gray-light);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bullet-list li .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.bullet-list li strong { color: var(--white); }
+
+/* ── KPI grid ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.kpi-item {
+  background: var(--navy-light);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.kpi-item .kpi-val   { font-size: 24px; font-weight: 900; color: var(--accent); }
+.kpi-item .kpi-label { font-size: 11px; color: var(--gray); margin-top: 4px; }
+
+/* ── Cover slide ── */
+.slide-cover {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+}
+
+.cover-badge {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 3px;
+  padding: 7px 22px;
+  border-radius: 30px;
+  margin-bottom: 28px;
+}
+
+.cover-title { font-size: 26px; font-weight: 300; color: var(--gray-light); margin-bottom: 8px; }
+
+.cover-main {
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1.25;
+  margin-bottom: 14px;
+}
+
+.cover-main .num { color: var(--accent); font-size: 62px; }
+
+.cover-sub {
+  font-size: 16px;
+  color: var(--gray);
+  margin-top: 22px;
+  font-weight: 300;
+}
+.cover-sub strong { color: var(--white); font-weight: 500; }
+
+.cover-divider {
+  width: 60px; height: 2px;
+  background: var(--accent);
+  margin: 26px auto;
+}
+
+/* ── Two-column ── */
+.two-col {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+.two-col > div { flex: 1; }
+
+/* ── Why Now box ── */
+.why-now-box {
+  background: linear-gradient(135deg, rgba(232,168,56,0.08), rgba(232,84,84,0.05));
+  border: 1px solid rgba(232,168,56,0.2);
+  border-radius: 16px;
+  padding: 32px;
+  margin-top: 20px;
+  text-align: center;
+}
+.why-now-box p { font-size: 18px; line-height: 2.1; color: var(--gray-light); }
+.why-now-box strong { color: var(--white); font-weight: 700; }
+.why-now-box .critical { color: var(--red); font-weight: 700; }
+
+/* ── Summary grid ── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.summary-item {
+  background: var(--navy-light);
+  border-radius: 12px;
+  padding: 20px;
+  border-left: 4px solid var(--accent);
+}
+.summary-item .s-label { font-size: 11px; color: var(--gray); letter-spacing: 2px; margin-bottom: 7px; }
+.summary-item .s-value { font-size: 20px; font-weight: 900; color: var(--white); }
+.summary-item .s-desc  { font-size: 12px; color: var(--gray-light); margin-top: 6px; line-height: 1.5; }
+
+/* ── Target tags ── */
+.target-tags { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.target-tag {
+  background: rgba(74,158,255,0.12);
+  border: 1px solid rgba(74,158,255,0.3);
+  color: var(--blue);
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ── Data table ── */
+.data-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+.data-table th {
+  text-align: left; padding: 10px 14px;
+  font-size: 11px; letter-spacing: 2px; color: var(--gray);
+  text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.data-table td {
+  padding: 11px 14px; font-size: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: var(--gray-light);
+}
+.data-table td.accent { color: var(--accent); font-weight: 700; }
+.data-table td.white  { color: var(--white);  font-weight: 700; }
+
+/* ── Scrollbar ── */
+.slide::-webkit-scrollbar { width: 4px; }
+.slide::-webkit-scrollbar-track { background: transparent; }
+.slide::-webkit-scrollbar-thumb { background: rgba(232,168,56,0.3); border-radius: 2px; }
+
+/* ── Tier badge ── */
+.tier-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+}
+.tier-1 { background: rgba(232,84,84,0.15); border: 1px solid rgba(232,84,84,0.4); color: var(--red); }
+.tier-2 { background: rgba(232,168,56,0.15); border: 1px solid rgba(232,168,56,0.4); color: var(--accent); }
+.tier-3 { background: rgba(61,214,140,0.15); border: 1px solid rgba(61,214,140,0.4); color: var(--green); }
+
+@media print {
+  .slide {
+    position: relative; opacity: 1; transform: none;
+    pointer-events: auto; page-break-after: always; min-height: 100vh;
+  }
+  .nav, .page-indicator, .progress-bar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="page-indicator" id="pageIndicator"></div>
+
+<div class="slide-container" id="slideContainer">
+
+  <!-- ================================ Slide 1: Cover ================================ -->
+  <div class="slide slide-cover active" data-index="0">
+    <div class="cover-badge">CONFIDENTIAL — LAND フェーズ</div>
+    <div class="cover-title">株式会社ニッコー</div>
+    <div class="cover-main">
+      人脈依存型営業の限界を超え<br>
+      エンタープライズ新規 <span class="num">+2〜5億円</span> へ
+    </div>
+    <div class="cover-divider"></div>
+    <p style="font-size:16px;color:var(--gray-light);line-height:1.8;max-width:660px;">
+      製造業・物流向け人材派遣・業務請負 ／ 売上128億円・従業員2,300名<br>
+      ABM型エンタープライズ営業転換シナリオ
+    </p>
+    <div class="cover-sub" style="margin-top:22px;">
+      作成日：<strong>2026年3月8日</strong>　　
+      対象担当：<strong>代表取締役社長</strong><br>
+      営業主体：<strong>アイドマ・ホールディングス</strong> — Relation Marketing Unit
+    </div>
+  </div>
+
+  <!-- ================================ Slide 2: Hypothesis 1 ================================ -->
+  <div class="slide" data-index="1">
+    <div class="slide-label">第１章　Executive Hypotheses</div>
+    <div class="slide-title">仮説①：人材派遣業界の構造変化が<br><span class="accent">中堅専門商社の存立基盤</span>を直撃している</div>
+
+    <div class="card-row">
+      <div class="card">
+        <div class="card-label">売上規模</div>
+        <div class="card-value white">128億円</div>
+        <div class="card-desc">製造業・物流向け派遣専門商社</div>
+      </div>
+      <div class="card">
+        <div class="card-label">従業員数</div>
+        <div class="card-value white">2,300名</div>
+        <div class="card-desc">派遣スタッフ含む総員数</div>
+      </div>
+      <div class="card">
+        <div class="card-label">競合大手</div>
+        <div class="card-value red">3強</div>
+        <div class="card-desc">パーソル・リクルート・テンプスタッフ</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">新規案件獲得源</div>
+        <div class="card-value red">人脈依存</div>
+        <div class="card-desc">属人ネットワーク頼り</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      大手3社がデジタル営業・価格攻勢を強化中<br>
+      → <span class="val">中堅専業会社</span>のポジションが年々縮小<br>
+      → 既存顧客維持だけでは<span class="result">線形成長モデルの限界</span>が露呈
+    </div>
+
+    <div class="alert">
+      人脈型営業は個人の退職・異動で一気に崩壊するリスクを内包。
+      <strong style="color:var(--white);">スケーラブルな新規顧客獲得エンジンが不在のまま市場は縮小し続けている。</strong>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 3: Hypothesis 2 ================================ -->
+  <div class="slide" data-index="2">
+    <div class="slide-label">第１章　Executive Hypotheses</div>
+    <div class="slide-title">仮説②：営業構造のボトルネックが<br><span class="accent">売上成長の上限</span>を固定している</div>
+
+    <div class="card-row" style="margin-bottom:8px;">
+      <div class="card">
+        <div class="card-label">営業スタイル</div>
+        <div class="card-value white">人脈型</div>
+        <div class="card-desc">個人の関係性に依存</div>
+      </div>
+      <div class="card">
+        <div class="card-label">成長モデル</div>
+        <div class="card-value red">線形</div>
+        <div class="card-desc">人員増加に比例したコスト増</div>
+      </div>
+      <div class="card">
+        <div class="card-label">スケーラビリティ</div>
+        <div class="card-value red">欠如</div>
+        <div class="card-desc">仕組み化・自動化が未整備</div>
+      </div>
+      <div class="card">
+        <div class="card-label">エンタープライズ開拓</div>
+        <div class="card-value red">未着手</div>
+        <div class="card-desc">大手製造業・物流企業へのアクセス不足</div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <strong style="color:var(--red);">人脈型営業依存</strong>
+      → 担当退職・異動で顧客流出
+      → <strong style="color:var(--red);">新規開拓が停滞</strong>
+      → 既存顧客への依存深化
+      → <span class="result">売上128億円の天井化・成長停止リスク</span>
+    </div>
+
+    <div class="alert-gold" style="font-size:16px; text-align:center; padding:24px 30px; margin-top:18px;">
+      製造業・物流のエンタープライズ企業群（従業員1,000名以上）は<br>
+      <strong style="font-size:20px;color:var(--white);">東海エリアだけで2,000社以上が未接触のまま存在している</strong>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 4: Hypothesis 3 ================================ -->
+  <div class="slide" data-index="3">
+    <div class="slide-label">第１章　Executive Hypotheses</div>
+    <div class="slide-title">仮説③：経営課題は<span class="accent">3つの構造的ボトルネック</span>に集約される</div>
+
+    <div class="card-row">
+      <div class="card highlight">
+        <div class="card-label">課題① 属人営業</div>
+        <div class="card-value white" style="font-size:22px;">再現性ゼロ</div>
+        <div class="card-desc">個人スキル・人脈に依存した営業は<br>仕組み化・スケール化が不可能</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">課題② 線形成長モデル</div>
+        <div class="card-value white" style="font-size:22px;">効率限界</div>
+        <div class="card-desc">人員を増やせばコストも増加<br>利益率が改善されない構造</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">課題③ スケーラビリティ不足</div>
+        <div class="card-value white" style="font-size:22px;">成長停止</div>
+        <div class="card-desc">2,000社以上の未接触エンタープライズ<br>にアプローチする仕組みが不在</div>
+      </div>
+    </div>
+
+    <div style="margin-top:22px; background:rgba(232,168,56,0.08); border:1px solid rgba(232,168,56,0.3); border-radius:12px; padding:26px 30px; text-align:center;">
+      <div style="font-size:14px;color:var(--gray);margin-bottom:10px;">現状の「人脈型商社モデル」では突破不可能</div>
+      <div style="font-size:22px;font-weight:900;color:var(--white);">
+        <span style="color:var(--accent);">ABM型エンタープライズ営業</span>への構造転換が<br>
+        唯一の成長加速手段
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 5: Breakthrough Overview ================================ -->
+  <div class="slide" data-index="4">
+    <div class="slide-label">第２章　Breakthrough Design</div>
+    <div class="slide-title">戦略転換軸：<span class="accent">ABM型エンタープライズ営業</span>への転換</div>
+    <div class="slide-subtitle">企業→部門→意思決定者への3段階アプローチで「受注3〜5社/月」を仕組み化する</div>
+
+    <div class="pillar-row">
+      <div class="pillar">
+        <div class="pillar-num">500社</div>
+        <div class="pillar-label">TIER 1 — ENTERPRISE TARGET</div>
+        <div class="pillar-title">従業員1,000名以上<br>製造業・物流</div>
+        <div class="pillar-desc">東海エリア優先 ABM集中攻略<br>月次商談30件 → 受注3〜5社</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">1,500社</div>
+        <div class="pillar-label">TIER 2 — MID MARKET</div>
+        <div class="pillar-title">従業員300〜1,000名<br>製造業・物流</div>
+        <div class="pillar-desc">PROVE フェーズで順次展開<br>新規取引10〜20社/6ヶ月</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">2,000社+</div>
+        <div class="pillar-label">EXPAND — FULL COVERAGE</div>
+        <div class="pillar-title">東海エリア全業種<br>拡張展開</div>
+        <div class="pillar-desc">12〜24ヶ月 全エリア展開<br>ARR +¥20〜30億円</div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:26px;">
+      <span class="big-number">+¥2〜5億</span>
+      <span style="font-size:24px; color:var(--gray-light); margin-left:10px;">新規エンタープライズ売上（6ヶ月目標）</span>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 6: Target Design ================================ -->
+  <div class="slide" data-index="5">
+    <div class="slide-label">第２章　Breakthrough Design ① ターゲット設計</div>
+    <div class="slide-title">攻略対象企業の<span class="accent">Tier設計</span>と優先順位</div>
+
+    <div class="two-col">
+      <div>
+        <div style="margin-bottom:16px;">
+          <span class="tier-badge tier-1">TIER 1 — 最優先</span>
+          <div style="font-size:15px;font-weight:700;color:var(--white);margin:10px 0 4px;">従業員1,000名以上 × 製造業・物流</div>
+          <div style="font-size:13px;color:var(--gray-light);">単価高・ニーズ明確・意思決定者特定しやすい</div>
+        </div>
+        <div class="target-tags">
+          <div class="target-tag">自動車部品製造</div>
+          <div class="target-tag">食品加工</div>
+          <div class="target-tag">物流センター運営</div>
+          <div class="target-tag">電機・精密機器</div>
+          <div class="target-tag">産業機械</div>
+        </div>
+
+        <div class="formula-box" style="margin-top:16px;">
+          Tier1 500社 × 商談化率 <span class="val">6%</span> ＝ <span class="result">月次商談30件</span><br>
+          受注率 <span class="val">10〜17%</span> ＝ <span class="result">受注3〜5社/月</span><br>
+          平均単価 <span class="val">¥2,000〜3,000万/社</span> → <span class="result">+¥6,000万〜1.5億/月</span>
+        </div>
+      </div>
+      <div>
+        <div style="margin-bottom:16px;">
+          <span class="tier-badge tier-2">TIER 2 — 次フェーズ</span>
+          <div style="font-size:15px;font-weight:700;color:var(--white);margin:10px 0 4px;">従業員300〜1,000名 × 製造業・物流</div>
+          <div style="font-size:13px;color:var(--gray-light);">成長余地大・競合が手薄なセグメント</div>
+        </div>
+        <ul class="bullet-list">
+          <li><span class="dot"></span><strong>東海エリア</strong>に対象企業1,500社以上</li>
+          <li><span class="dot"></span>Tier1の成功モデルを<strong>横展開</strong></li>
+          <li><span class="dot"></span>中堅製造業は<strong>大手派遣回避傾向</strong>あり</li>
+          <li><span class="dot"></span>ニッコーの<strong>柔軟対応力</strong>が強みに直結</li>
+        </ul>
+
+        <div class="card highlight" style="margin-top:16px;">
+          <div class="card-label">90日 PoC 目標（Tier1優先）</div>
+          <div class="card-value green">受注3〜5社</div>
+          <div class="card-desc">初月投資対比 ROI 3〜5倍見込み</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 7: Attack Strategy ================================ -->
+  <div class="slide" data-index="6">
+    <div class="slide-label">第２章　Breakthrough Design ② 攻略戦略</div>
+    <div class="slide-title">企業→部門→意思決定者：<span class="accent">3段階アプローチ</span></div>
+
+    <div class="card-row">
+      <div class="card" style="border-top:3px solid var(--blue);">
+        <div class="card-label" style="color:var(--blue);">STEP 1 — 企業レベル</div>
+        <div class="card-value blue">リスト化</div>
+        <div class="card-desc">ABMツールで対象500社を特定<br>業種・規模・課題マッチングスコア算出<br>人手不足・残業問題を抱える企業を優先</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--accent);">
+        <div class="card-label" style="color:var(--accent);">STEP 2 — 部門レベル</div>
+        <div class="card-value">部門特定</div>
+        <div class="card-desc">人事・製造管理・物流管理部門を特定<br>部門別課題（採用難・コスト・品質）でコンテンツ分岐<br>部門長・課長クラスへのアウトリーチ</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green);">
+        <div class="card-label" style="color:var(--green);">STEP 3 — 意思決定者</div>
+        <div class="card-value green">クロージング</div>
+        <div class="card-desc">決裁者（人事部長・工場長）への提案<br>ROI・コスト削減額を定量提示<br>PoC契約 → 本格稼働へ</div>
+      </div>
+    </div>
+
+    <div class="formula-box" style="margin-top:18px;">
+      ABMシグナル：<span class="val">求人票急増</span>・<span class="val">労働法改正対応遅延</span>・<span class="val">製造ライン増設</span> を検知<br>
+      → <strong style="color:var(--white);">「今まさに人手不足で困っている企業」</strong>だけに集中アプローチ<br>
+      → 商談化率 <span class="val">2〜3倍</span> の効率 ＝ <span class="result">月次商談30件を確実に創出</span>
+    </div>
+
+    <div class="alert-gold" style="text-align:center; font-size:16px; padding:18px 24px;">
+      大手派遣会社の画一的なサービスに対し、ニッコーの<strong style="color:var(--white);">「製造業特化・柔軟対応・地域密着」</strong>を<br>
+      意思決定者に直接届けるのがABM型アプローチの本質
+    </div>
+  </div>
+
+  <!-- ================================ Slide 8: Stakeholder Map ================================ -->
+  <div class="slide" data-index="7">
+    <div class="slide-label">第２章　Breakthrough Design — Stakeholder Map</div>
+    <div class="slide-title"><span class="accent">意思決定構造</span>と攻略設計</div>
+    <div class="slide-subtitle">誰が課題を感じ、誰が予算を握り、誰が最終承認するか</div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ロール</th>
+          <th>役職 / ポジション</th>
+          <th>課題認識</th>
+          <th>攻略アクション</th>
+          <th>温度目標</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span style="color:var(--red);font-weight:700;">Economic Buyer</span></td>
+          <td class="white">代表取締役社長<br><span style="font-size:12px;color:var(--gray);">最終意思決定者</span></td>
+          <td class="accent">売上成長停止<br>属人依存リスク</td>
+          <td>ABM投資対効果モデル提示<br>PoC契約クロージング</td>
+          <td class="accent">Week 5 → 100</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--accent);font-weight:700;">Champion</span></td>
+          <td class="white">営業部長 / 営業統括<br><span style="font-size:12px;color:var(--gray);">新規開拓責任者</span></td>
+          <td>新規開拓の伸び悩み<br>KPI未達プレッシャー</td>
+          <td>商談パイプライン増加を可視化<br>社内稟議起票を支援</td>
+          <td class="accent">Week 3 → 70</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--green);font-weight:700;">Coach</span></td>
+          <td class="white">管理部門 / 経営企画<br><span style="font-size:12px;color:var(--gray);">予算・ROI管理</span></td>
+          <td>費用対効果<br>投資回収期間</td>
+          <td>90日PoC ROI試算資料提供<br>コスト比較表（人員増 vs ABM）</td>
+          <td class="accent">Week 4 → 85</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--blue);font-weight:700;">Influencer</span></td>
+          <td class="white">営業担当者（現場）<br><span style="font-size:12px;color:var(--gray);">実行推進者</span></td>
+          <td>新規開拓工数の負担<br>成果向上へのプレッシャー</td>
+          <td>ABMで商談を渡す体験を提供<br>現場の賛同・推進力を獲得</td>
+          <td class="accent">Week 2 → 55</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="formula-box" style="margin-top:16px;">
+      攻略順序：<span class="val">営業部長</span>（Champion形成）
+      → <span class="val">管理部門</span>（ROI承認）
+      → <span class="result">代表取締役</span>（PoC決裁・クロージング）
+    </div>
+  </div>
+
+  <!-- ================================ Slide 9: 5-Week Contact ================================ -->
+  <div class="slide" data-index="8">
+    <div class="slide-label">第３章　Multi-week Contact Architecture</div>
+    <div class="slide-title"><span class="accent">5週間</span>の段階的アプローチ設計</div>
+
+    <div class="two-col">
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 1 <span class="temp-badge">認知</span></div>
+            <div class="timeline-title">経営層宛 課題認識レポート送付</div>
+            <div class="timeline-desc">「製造業人材不足深刻化レポート＋御社課題との対応表」同封<br>問題意識の喚起 → 「これは今すぐ対処すべき課題だ」</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 2 <span class="temp-badge">信頼</span></div>
+            <div class="timeline-title">電話フォロー ＋ 成功事例送付</div>
+            <div class="timeline-desc">レポート送付の確認電話。同業種での派遣活用成功事例（工数削減・採用コスト比較）を共有</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 3 <span class="temp-badge">関心</span></div>
+            <div class="timeline-title">オンライン面談 ／ 現状ヒアリング</div>
+            <div class="timeline-desc">採用課題・現場の人員充足状況のヒアリング。ニッコーの製造業特化サービスの強みを具体的に提示</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 4 <span class="temp-badge">検討</span></div>
+            <div class="timeline-title">カスタム提案書の提出</div>
+            <div class="timeline-desc">ヒアリング内容を踏まえた個別提案書。ROI・コスト削減シミュレーション付き。稟議起票の支援</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-left">
+            <div class="timeline-dot"></div>
+          </div>
+          <div class="timeline-right">
+            <div class="timeline-week">WEEK 5 <span class="temp-badge">交渉</span></div>
+            <div class="timeline-title">決裁者面談 ＋ PoC クロージング</div>
+            <div class="timeline-desc">代表取締役 / 人事部長との最終面談。90日PoCの具体条件合意 → 契約締結</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:13px;color:var(--gray);letter-spacing:2px;margin-bottom:10px;">温度スコア推移</div>
+        <table class="data-table" style="font-size:13px;">
+          <thead>
+            <tr><th>Week</th><th>温度</th><th>ゴール</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Week 1</td><td class="accent">20</td><td>認知・問題意識の種まき</td></tr>
+            <tr><td>Week 2</td><td class="accent">40</td><td>信頼関係の構築</td></tr>
+            <tr><td>Week 3</td><td class="accent">60</td><td>課題ヒアリング完了</td></tr>
+            <tr><td>Week 4</td><td class="accent">80</td><td>社内検討開始</td></tr>
+            <tr><td>Week 5</td><td class="white" style="font-weight:900;">100</td><td>PoC契約クロージング</td></tr>
+          </tbody>
+        </table>
+
+        <div class="kpi-grid" style="margin-top:16px; grid-template-columns:repeat(2,1fr);">
+          <div class="kpi-item">
+            <div class="kpi-val">500社</div>
+            <div class="kpi-label">90日間 アプローチ対象</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val">30件</div>
+            <div class="kpi-label">月次商談創出目標</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val">3〜5社</div>
+            <div class="kpi-label">90日間 受注目標</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val" style="color:var(--green);">3〜5×</div>
+            <div class="kpi-label">投資対効果（ROI）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 10: Revenue Scenario ================================ -->
+  <div class="slide" data-index="9">
+    <div class="slide-label">第４章　Revenue Scenario</div>
+    <div class="slide-title">3フェーズ収益シナリオ：<span class="accent">LAND → PROVE → EXPAND</span></div>
+
+    <div class="phase-row">
+      <div class="phase-card phase-land">
+        <div class="phase-label">LAND — 90日 PoC</div>
+        <div class="phase-value">受注3〜5社</div>
+        <ul class="phase-list">
+          <li>Tier1 500社にABMアウトバウンド</li>
+          <li>月次商談30件創出</li>
+          <li>90日で3〜5社の新規契約</li>
+          <li>PoC投資：月次固定費 + 成果報酬型</li>
+          <li>ROI 3〜5倍の実証</li>
+        </ul>
+      </div>
+      <div class="phase-card phase-prove">
+        <div class="phase-label">PROVE — 6ヶ月</div>
+        <div class="phase-value">新規10〜20社</div>
+        <ul class="phase-list">
+          <li>LANDの成功モデルを横展開</li>
+          <li>Tier2（300〜1,000名）への拡張</li>
+          <li>6ヶ月累計 新規取引10〜20社</li>
+          <li>売上貢献：2〜5億円（新規分）</li>
+          <li>ROI 3.7倍以上を実証</li>
+        </ul>
+      </div>
+      <div class="phase-card phase-expand">
+        <div class="phase-label">EXPAND — 12〜24ヶ月</div>
+        <div class="phase-value">ARR +¥20〜30億</div>
+        <ul class="phase-list">
+          <li>東海エリア2,000社フルカバレッジ</li>
+          <li>他エリア（関東・関西）への展開</li>
+          <li>年間追加売上 +¥20〜30億円</li>
+          <li>既存128億に+20〜25%上積み</li>
+          <li>デジタル営業基盤として社内定着化</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-box" style="margin-top:18px; text-align:center;">
+      PoC成功の定義：受注3社 × 平均 <span class="val">¥2,000万</span> ＝ <span class="result">¥6,000万の新規売上創出</span><br>
+      <span style="font-size:13px;color:var(--gray);">（投資対比 3倍以上でPROVEフェーズへ自動移行）</span>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 11: Expand Detail ================================ -->
+  <div class="slide" data-index="10">
+    <div class="slide-label">第４章　Revenue Scenario — EXPAND Detail</div>
+    <div class="slide-title">12ヶ月収益ロードマップ：<span class="accent">¥128億 → ¥150〜160億</span>へ</div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>フェーズ</th>
+          <th>期間</th>
+          <th>アクション</th>
+          <th>KPI目標</th>
+          <th>累積新規売上</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span style="color:var(--blue);font-weight:700;">LAND</span></td>
+          <td class="white">Month 1〜3</td>
+          <td>Tier1 500社 ABMアウトバウンド開始<br>5週間コンタクトアーキテクチャ実行</td>
+          <td class="accent">商談30件/月<br>受注3〜5社</td>
+          <td class="white">¥6,000万〜1億</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--accent);font-weight:700;">PROVE</span></td>
+          <td class="white">Month 4〜6</td>
+          <td>Tier2 1,500社への拡張<br>成功モデルのプロセス化・再現化</td>
+          <td class="accent">新規10〜20社<br>累積受注15〜25社</td>
+          <td class="white">¥2〜5億</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--green);font-weight:700;">EXPAND</span></td>
+          <td class="white">Month 7〜12</td>
+          <td>東海エリア2,000社フルカバレッジ<br>他エリア展開準備</td>
+          <td class="accent">月次新規受注10社以上<br>年間追加+¥10〜15億</td>
+          <td class="white">¥10〜15億</td>
+        </tr>
+        <tr>
+          <td><span style="color:var(--accent);font-weight:700;">PARTNER</span></td>
+          <td class="white">Month 13〜24</td>
+          <td>全国展開・ABM基盤の内製化支援<br>営業DXパートナーとして長期協業</td>
+          <td class="accent">ARR +¥20〜30億<br>LTV ¥5億以上</td>
+          <td class="white">¥20〜30億/年</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card-row" style="margin-top:16px;">
+      <div class="card highlight">
+        <div class="card-label">Month 3 新規売上</div>
+        <div class="card-value green">¥6,000万〜1億</div>
+        <div class="card-desc">90日PoC 受注3〜5社分</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">Month 6 累積新規</div>
+        <div class="card-value">¥2〜5億</div>
+        <div class="card-desc">PROVE フェーズ完了時</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">Month 12 年間目標</div>
+        <div class="card-value white">+¥10〜15億</div>
+        <div class="card-desc">既存128億 + 新規分</div>
+      </div>
+      <div class="card highlight">
+        <div class="card-label">LTV（長期）</div>
+        <div class="card-value" style="color:var(--green);">¥5億+</div>
+        <div class="card-desc">営業DXパートナー LTV</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 12: Why Now ================================ -->
+  <div class="slide" data-index="11">
+    <div class="slide-label">第５章　Why Now</div>
+    <div class="slide-title">なぜ<span class="accent">今すぐ</span>行動しなければならないのか</div>
+
+    <div class="card-row">
+      <div class="card" style="border-color:var(--red);">
+        <div class="card-label" style="color:var(--red);">外部環境①</div>
+        <div class="card-value red" style="font-size:22px;">人手不足<br>深刻化</div>
+        <div class="card-desc">2024〜2025年、製造業・物流業の<br>人手不足が過去最高水準に。<br>企業の派遣需要が急増中</div>
+      </div>
+      <div class="card" style="border-color:var(--accent);">
+        <div class="card-label" style="color:var(--accent);">外部環境②</div>
+        <div class="card-value" style="font-size:22px;">大手の<br>デジタル攻勢</div>
+        <div class="card-desc">パーソル・リクルートがAI・DXで<br>中堅市場へ参入加速。<br>手をこまねくと市場を奪われる</div>
+      </div>
+      <div class="card" style="border-color:var(--blue);">
+        <div class="card-label" style="color:var(--blue);">内部機会①</div>
+        <div class="card-value blue" style="font-size:22px;">2,000社+<br>未接触</div>
+        <div class="card-desc">東海エリア製造業・物流の<br>2,000社以上がアプローチ未実施。<br>先着優位の獲得チャンス</div>
+      </div>
+      <div class="card" style="border-color:var(--green);">
+        <div class="card-label" style="color:var(--green);">内部機会②</div>
+        <div class="card-value green" style="font-size:22px;">強みの<br>差別化余地</div>
+        <div class="card-desc">製造業特化・地域密着・柔軟対応が<br>大手に対して圧倒的な差別化。<br>伝える仕組みがない状態</div>
+      </div>
+    </div>
+
+    <div class="why-now-box">
+      <p>
+        <strong>製造業人手不足が最高潮</strong>を迎えているこの瞬間、<br>
+        <span class="critical">6ヶ月後に競合がエンタープライズ市場を席巻してから動いても遅い。</span><br>
+        <strong>今すぐABM型営業への転換を開始すれば</strong>、<br>
+        東海エリア2,000社への<strong>先着アドバンテージ</strong>を確保できる。
+      </p>
+    </div>
+  </div>
+
+  <!-- ================================ Slide 13: Summary ================================ -->
+  <div class="slide" data-index="12">
+    <div class="slide-label">第６章　Summary &amp; Next Step</div>
+    <div class="slide-title"><span class="accent">合意すべき3つのこと</span></div>
+
+    <div class="summary-grid">
+      <div class="summary-item">
+        <div class="s-label">PROBLEM — 課題</div>
+        <div class="s-value">属人型営業の限界</div>
+        <div class="s-desc">人脈依存・線形成長モデル・スケーラビリティ不足の3つのボトルネックが売上128億の上限を固定している。未接触エンタープライズ2,000社以上が眠ったまま。</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">SOLUTION — 解決策</div>
+        <div class="s-value">ABM型3段階攻略</div>
+        <div class="s-desc">企業→部門→意思決定者の3段階ABMアプローチ。Tier1（1,000名以上）500社から開始し、5週間コンタクトアーキテクチャで月次商談30件を仕組み化。</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">RESULT — 成果</div>
+        <div class="s-value">+¥2〜30億 新規売上</div>
+        <div class="s-desc">90日PoC：受注3〜5社（¥6,000万〜1億）。6ヶ月PROVE：新規10〜20社（¥2〜5億）。12〜24ヶ月EXPAND：ARR +¥20〜30億。</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">NEXT STEP — 行動</div>
+        <div class="s-value">90日 PoC 合意</div>
+        <div class="s-desc">まず90日間・Tier1 500社対象のPoC契約。投資対比ROI 3〜5倍を実証後、PROVEフェーズへ移行。長期的にはLTV ¥5億以上の営業DXパートナーを目指す。</div>
+      </div>
+    </div>
+
+    <div class="alert-gold" style="text-align:center; font-size:18px; padding:22px 30px; margin-top:16px;">
+      <strong style="font-size:22px;color:var(--white);">90日 PoC — 今すぐ開始できます</strong><br>
+      <span style="font-size:15px;color:var(--gray-light);">アイドマ・ホールディングス Relation Marketing Unit<br>担当：__________________　TEL：__________________</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prevBtn" onclick="changeSlide(-1)">&#8592;</button>
+  <button id="nextBtn" onclick="changeSlide(1)">&#8594;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let current = 0;
+
+  function updateUI() {
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === current) s.classList.add('active');
+      else if (i < current) s.classList.add('prev');
+    });
+    document.getElementById('progressBar').style.width = ((current + 1) / totalSlides * 100) + '%';
+    document.getElementById('pageIndicator').textContent = (current + 1) + ' / ' + totalSlides;
+    document.getElementById('prevBtn').style.opacity = current === 0 ? '0.3' : '1';
+    document.getElementById('nextBtn').style.opacity = current === totalSlides - 1 ? '0.3' : '1';
+  }
+
+  function changeSlide(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < totalSlides) {
+      current = next;
+      updateUI();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
